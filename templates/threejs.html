@@ -105,6 +105,11 @@
             padding: 0 1em;
             box-sizing: border-box;
         }
+        {% if threejs_drawings.name|lower == 'infographics' %}
+        header { gap: .5em; flex-wrap: wrap; height: auto; min-height: 60px; padding-block: .5em; }
+        header h2 { margin: 0; }
+        #data-select { max-width: 100%; }
+        {% endif %}
     </style>
 </head>
 <body>
@@ -189,10 +194,45 @@
     {% if threejs_drawings.data_sources %}
     const dataSelect = document.getElementById('data-select');
 
-    dataSelect.addEventListener('change', (event) => {
-        const selectedData = event.target.value;
-        window.location.href = `/threejs/{{ threejs_drawings.name|lower }}?data_selected=${selectedData}`;
+    dataSelect.addEventListener('change', () => {
+        const option = dataSelect.selectedOptions[0];
+        const key = option.dataset.chart === 'true' ? 'id' : 'data_selected';
+        // Drop the previous chart's entity, plane and other navigation state.
+        window.location.href = location.pathname + '?' + new URLSearchParams({ [key]: option.value });
     });
+
+    {% if threejs_drawings.name|lower == 'infographics' %}
+    async function loadInfographicChoices() {
+        const current = new URLSearchParams(location.search).get('id');
+        const charts = document.createElement('optgroup');
+        charts.label = 'Interactive charts';
+        dataSelect.append(charts);
+
+        // Keep a deep link identifiable even if the catalog is unavailable or stale.
+        const active = current ? new Option(current, current) : null;
+        if (active) {
+            active.dataset.chart = 'true';
+            charts.append(active);
+            active.selected = true;
+        }
+
+        const response = await fetch('./data/infographic-catalog.json', { cache: 'no-cache' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const entries = await response.json();
+        for (const { id, title } of entries) {
+            if (id === current && active) {
+                active.text = title;
+                charts.append(active);
+            } else {
+                const option = new Option(title, id);
+                option.dataset.chart = 'true';
+                charts.append(option);
+            }
+        }
+        if (active) active.selected = true;
+    }
+    loadInfographicChoices().catch(error => console.warn('Infographic catalog unavailable', error));
+    {% endif %}
     {% endif %}
 </script>
 {% endif %}
