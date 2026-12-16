@@ -617,7 +617,7 @@ ANIMATIONS_DICT = {
     'infographics':
         {
             'name': 'Infographics',
-            'data_sources': ['infographics', 'neuralnetworks', 'mlchooser'],
+            'data_sources': ['infographics', 'neuralnetworks', 'philosophy', 'mlchooser'],
             'custom_meta': dict(),
             'custom_css': "",
             'category': 'Educational',
