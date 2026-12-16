@@ -5,6 +5,7 @@ on:
     branches: [ master ]
     paths:
       - 'app.py'
+      - 'chalicelib/**/*.py'
       - '.chalice/config.json'
       - '.chalice/dev-policy.json'
 
