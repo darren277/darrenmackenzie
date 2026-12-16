@@ -138,6 +138,14 @@
         {% endfor %}
     </select>
     {% endif %}
+    {% if threejs_drawings.walking_controls %}
+    <label for="controls-select">Controls</label>
+    <select id="controls-select" aria-describedby="walking-help">
+        <option value="orbit">Orbit</option>
+        <option value="walking">Walking</option>
+    </select>
+    <small id="walking-help" hidden>Click the scene to look around · WASD to move · Space to jump · Esc to release</small>
+    {% endif %}
 </header>
 {% endif %}
 <main class="threejs">
@@ -160,11 +168,6 @@
                 <button id="orbit-toggle-btn" style="display: block; width: 120px; margin-bottom: 0.5em; cursor: pointer;">Orbit: ON</button>
             {% endif %}
 
-            <!-- Walking Controls Toggle Button -->
-            {% if threejs_drawings.walking_controls %}
-                <button id="walking-toggle-btn" style="display: block; width: 120px; margin-bottom: 0.5em; cursor: pointer;">Walking: OFF</button>
-            {% endif %}
-
             <!-- Zoom Slider -->
             {% if threejs_drawings.zoom_controls %}
                 <label for="zoom-slider" style="margin-right: 0.5em;">Zoom:</label>
@@ -184,6 +187,18 @@
 <div style="display: none;">Empty div.</div>
 {% else %}
 <script>
+    {% if threejs_drawings.walking_controls %}
+    const controlsSelect = document.getElementById('controls-select');
+    const walking = new URLSearchParams(location.search).get('controls') === 'walking';
+    controlsSelect.value = walking ? 'walking' : 'orbit';
+    document.getElementById('walking-help').hidden = !walking;
+    controlsSelect.addEventListener('change', () => {
+        const url = new URL(location.href);
+        url.searchParams.set('controls', controlsSelect.value);
+        location.assign(url.href);
+    });
+    {% endif %}
+
     const sceneSelect = document.getElementById('scene-select');
 
     sceneSelect.addEventListener('change', (event) => {
@@ -198,7 +213,11 @@
         const option = dataSelect.selectedOptions[0];
         const key = option.dataset.chart === 'true' ? 'id' : 'data_selected';
         // Drop the previous chart's entity, plane and other navigation state.
-        window.location.href = location.pathname + '?' + new URLSearchParams({ [key]: option.value });
+        const params = new URLSearchParams({ [key]: option.value });
+        {% if threejs_drawings.walking_controls %}
+        params.set('controls', controlsSelect.value);
+        {% endif %}
+        window.location.href = location.pathname + '?' + params;
     });
 
     {% if threejs_drawings.name|lower == 'infographics' %}
