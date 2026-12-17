@@ -526,6 +526,7 @@ ANIMATIONS_DICT = {
     'farm':
         {
             'name': 'Farm',
+            'walking_controls': True,
             'data_sources': ['farm'],
             'custom_meta': dict(),
             'category': 'World Building'
@@ -583,6 +584,7 @@ ANIMATIONS_DICT = {
     'town':
         {
             'name': 'Town',
+            'walking_controls': True,
             'data_sources': ['town'],
             'custom_meta': dict(),
             'category': 'World Building'
