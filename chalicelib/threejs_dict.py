@@ -600,15 +600,14 @@ ANIMATIONS_DICT = {
             'custom_js': """""",
             'category': 'Special'
         },
-    # VERY EARLY WIP...
-    # 'city':
-    #     {
-    #         'name': 'City',
-    #         'data_sources': ['city'],
-    #         'custom_meta': dict(),
-    #         #'wip': True,
-    #         #'attribution': 'TBD'
-    #     },
+    'city':
+        {
+            'name': 'City',
+            'walking_controls': True,
+            'data_sources': ['city'],
+            'custom_meta': dict(),
+            'category': 'World Building'
+        },
     'familytree':
         {
             'name': 'FamilyTree',
